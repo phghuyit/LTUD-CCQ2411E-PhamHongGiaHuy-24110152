@@ -206,7 +206,7 @@ namespace MiniSupermarket.WinForms
             // 
             btnDelete.Location = new Point(351, 365);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(95, 30);
+            btnDelete.Size = new Size(130, 30);
             btnDelete.TabIndex = 12;
             btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = true;
