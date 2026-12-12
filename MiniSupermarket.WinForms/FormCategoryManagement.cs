@@ -64,7 +64,7 @@ namespace MiniSupermarket.WinForms
             if (e.RowIndex >= 0)
             {
                 DataGridViewRow row = dgvCategories.Rows[e.RowIndex];
-                txtId.Text = row.Cells["Id"].Value?.ToString() ?? string.Empty;
+                txtId.Text = row.Cells["CategoryId"].Value?.ToString() ?? string.Empty;
                 txtCategoryName.Text = row.Cells["CategoryName"].Value?.ToString() ?? string.Empty;
                 txtDescription.Text = row.Cells["Description"]?.Value?.ToString() ?? string.Empty;
             }
@@ -122,7 +122,7 @@ namespace MiniSupermarket.WinForms
             {
                 var updateCat = new
                 {
-                    Id = id,
+                    CategoryId = id,
                     CategoryName = txtCategoryName.Text.Trim(),
                     Description = txtDescription.Text.Trim()
                 };
@@ -219,7 +219,7 @@ namespace MiniSupermarket.WinForms
     }
     public class CategoryDto
     {
-        public int Id { get; set; }
+        public int CategoryId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public string? Description { get; set; }
     }

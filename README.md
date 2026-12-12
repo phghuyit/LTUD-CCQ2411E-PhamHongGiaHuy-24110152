@@ -1,112 +1,123 @@
-# 🛒 HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI (MINISUPERMARKET SYSTEM)
+# 🍋 CHILL STORE — HỆ THỐNG QUẢN LÝ TIỆM TRÀ CHANH & TẠP HÓA VẶT (MINISUPERMARKET SYSTEM)
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
-> **Bài thực hành:**
+> **Đề tài cá nhân:** Xây dựng Ứng dụng Quản lý Cửa hàng Bán lẻ kết nối WinForms với Web API qua HttpClient — **Tiệm Trà chanh & Tạp hóa vặt Chill Store**  
+> **Tiến độ thực hành:**
 > - **Buổi 1:** Xây dựng RESTful Web API (In-Memory) & Kết nối WinForms Client (CRUD)
 > - **Buổi 2:** Bảo mật & Phân quyền JWT cho Web API (Backend & WinForms Client) + Validation dữ liệu Khách hàng
+> - **Buổi 3 & Phụ lục:** Tích hợp **SQL Server** & **Entity Framework Core Code-First** (6 bảng chuẩn 3NF, Data Seeding ≥ 15 dòng/bảng theo chủ đề Chill Store, Migrations & API `async`/`await`)
 
 ---
 
-## 🏗️ 1. Mô hình Kiến trúc Hệ thống (Client - Server)
-Dự án được tổ chức theo mô hình phân tầng chuẩn mực gồm 2 project độc lập trong cùng một Solution:
-* **`MiniSupermarket.API` (Backend):** Dự án ASP.NET Core Web API (.NET 9.0) chịu trách nhiệm xác thực người dùng bằng **JWT Bearer Token**, phân quyền theo vai trò (`Admin`, `Cashier`), kiểm tra hợp lệ dữ liệu đầu vào bằng **Data Annotations**, và cung cấp các RESTful API CRUD (Nhóm hàng, Khách hàng).
-* **`MiniSupermarket.WinForms` (Frontend Client):** Ứng dụng Windows Forms (.NET 9.0) bắt đầu từ màn hình đăng nhập (`FormLogin`), lưu token và vai trò vào `SessionManager`, tự động đính kèm `Bearer Token` vào Header khi gọi API và phân quyền trực tiếp trên giao diện.
+## 🏗️ 1. Mô hình Kiến trúc Hệ thống (Client - Server + SQL Server)
+Dự án gồm 2 project độc lập trong cùng một Solution kết nối cơ sở dữ liệu quan hệ SQL Server Express (`.\SQLEXPRESS`):
+* **`MiniSupermarket.API` (Backend):** ASP.NET Core Web API (.NET 9.0) sử dụng **EF Core 9 (`SupermarketDbContext`)** làm việc với SQL Server (`ChillStore_PhamHongGiaHuy_Db`), kết hợp xác thực **JWT Bearer Token** truy vấn trực tiếp bảng `Users`, phân quyền theo vai trò (`Admin`, `Cashier`, `Warehouse`), kiểm tra hợp lệ bằng **Data Annotations**, và cung cấp RESTful API bất đồng bộ (`async`/`await`).
+* **`MiniSupermarket.WinForms` (Frontend Client):** Ứng dụng Windows Forms (.NET 9.0) khởi chạy từ `FormLogin`, lưu Token & Role vào `SessionManager`, tự động đính kèm `Bearer Token` vào Header khi gọi API và phân quyền giao diện (`Admin` mới được xóa khách hàng).
 
 ---
 
 ## 🛠️ 2. Công nghệ & Công cụ Sử dụng
 * **Ngôn ngữ lập trình:** C# (.NET 9.0)
-* **Backend:** ASP.NET Core Web API, `Microsoft.AspNetCore.Authentication.JwtBearer`, `System.IdentityModel.Tokens.Jwt`, Data Annotations, LINQ
+* **Backend & ORM:** ASP.NET Core Web API, Entity Framework Core (`SqlServer`, `Tools`, `Design` 9.0.4), `JwtBearer`, LINQ `async`/`await`
+* **Cơ sở dữ liệu:** Microsoft SQL Server 2022 Express (`.\SQLEXPRESS`, Database `ChillStore_PhamHongGiaHuy_Db`)
 * **Frontend:** Windows Forms App (.NET 9.0), `HttpClient`, `System.Net.Http.Json`, `System.Text.Json`
-* **Kiểm thử API:** Swagger UI (`Swashbuckle.AspNetCore` có nút **Authorize** hỗ trợ Bearer Token)
-* **Môi trường phát triển:** Visual Studio 2022 / 2026
+* **Kiểm thử:** Swagger UI (`Swashbuckle.AspNetCore` có nút **Authorize**), SQL Server Management Studio (SSMS)
 
 ---
 
-## 📂 3. Cấu trúc Solution & Các phân hệ đã hoàn thành
+## 🗄️ 3. Mô hình 6 Thực thể (3NF) & Data Seeding Chill Store (Buổi 3 + Phụ lục)
+
+| Bảng SQL Server | Model C# | Số dòng Seed | Nội dung dữ liệu mẫu (Chủ đề Chill Store) |
+| :--- | :--- | :---: | :--- |
+| `Users` | `User.cs` | **15** | Tài khoản nhân viên `Admin`, `Cashier`, `Warehouse` (kèm `staff_lock` bị khóa `IsActive = false`) |
+| `Categories` | `Category.cs` | **15** | 15 nhóm hàng: Trà chanh & Trà trái cây, Trà sữa & Topping, Soda, Đồ ăn vặt chiên rán, Bánh tráng trộn, Snack,... |
+| `Products` | `Product.cs` | **20** | 20 sản phẩm đặc trưng Chill Store kèm thuộc tính `[NotMapped] IsLowStock` (`StockQuantity <= 20`) |
+| `Customers` | `Customer.cs` | **15** | 15 khách hàng thân thiết kèm SĐT duy nhất, điểm thưởng và hạng thẻ (`Chuẩn`, `Bạc`, `Vàng`, `Bạch Kim`) |
+| `Orders` | `Order.cs` | **15** | 15 hóa đơn bán lẻ tại quầy (`CS20261001-001` ... `CS20261007-002`) |
+| `OrderDetails` | `OrderDetail.cs` | **20** | 20 dòng chi tiết mặt hàng khớp số lượng và tổng tiền của 15 hóa đơn |
+
+### Cấu trúc thư mục cập nhật
 ```text
 Mini-SuperMarket-PhamHongGiaHuy/
 │
-├── MiniSupermarket.API/                # Dự án Backend Web API
+├── MiniSupermarket.API/
+│   ├── Data/
+│   │   └── SupermarketDbContext.cs       # DbContext 6 bảng, Unique Index & Data Seeding Chill Store
+│   ├── Migrations/
+│   │   └── ...InitFullDatabaseWithSeedData.cs
 │   ├── Model/
-│   │   ├── Category.cs                 # Thực thể Nhóm hàng hóa
-│   │   └── Customer.cs                 # Thực thể Khách hàng (có Data Annotations)
+│   │   ├── User.cs
+│   │   ├── Category.cs                   # Đổi khóa chính thành CategoryId + quan hệ Products
+│   │   ├── Product.cs                    # Có IsLowStock (StockQuantity <= 20)
+│   │   ├── Customer.cs
+│   │   ├── Order.cs
+│   │   └── OrderDetail.cs
 │   ├── Controllers/
-│   │   ├── AuthController.cs           # API Đăng nhập & Cấp phát JWT Token
-│   │   ├── CategoriesController.cs     # API Nhóm hàng ([Authorize], admin-dashboard, staff-pos)
-│   │   └── CustomersController.cs      # API Khách hàng (Admin/Cashier; riêng DELETE chỉ Admin)
-│   ├── Properties/
-│   │   └── launchSettings.json         # Cấu hình cổng HTTPS 7161 & tự mở Swagger
-│   └── Program.cs                      # Cấu hình JwtBearer, Swagger Authorize & Middleware
+│   │   ├── AuthController.cs             # Đăng nhập truy vấn SQL Server bảng Users + cấp JWT
+│   │   ├── CategoriesController.cs       # EF Core async/await + [Authorize] + admin-dashboard / staff-pos
+│   │   ├── CustomersController.cs        # EF Core async/await + [Authorize(Roles = "Admin,Cashier")] + DELETE Admin
+│   │   └── ProductsController.cs         # GET /api/products & GET /api/products/with-category (.Include)
+│   ├── appsettings.json                  # ConnectionStrings:DefaultConnection -> .\SQLEXPRESS
+│   └── Program.cs                        # Đăng ký DbContext + JWT Bearer + Swagger Authorize
 │
-├── MiniSupermarket.WinForms/           # Dự án Frontend Windows Forms
-│   ├── SessionManager.cs               # Lưu JwtToken, CurrentRole & ApiClientService
-│   ├── FormLogin.cs                    # Giao diện Đăng nhập hệ thống
-│   ├── FormCategoryManagement.cs       # Quản lý Nhóm hàng (gọi API có Bearer Token)
-│   ├── FormCustomerManagement.cs       # Quản lý Khách hàng (có Token & khóa nút Xóa nếu không phải Admin)
-│   └── Program.cs                      # Khởi chạy đầu tiên bằng FormLogin
+├── MiniSupermarket.WinForms/
+│   ├── SessionManager.cs
+│   ├── FormLogin.cs
+│   ├── FormCategoryManagement.cs         # Cập nhật dùng CategoryId khớp Backend
+│   ├── FormCustomerManagement.cs
+│   └── Program.cs
 │
-└── README.md                           # Tài liệu mô tả và hướng dẫn kiểm thử dự án
+└── README.md
 ```
 
 ---
 
-## 🔐 4. Tài khoản kiểm thử mặc định (Buổi 2)
+## 🔐 4. Tài khoản kiểm thử (Seeded trong SQL Server bảng `Users`)
 
-| Tài khoản (`Username`) | Mật khẩu (`Password`) | Vai trò (`Role`) | Quyền hạn chính |
-| :--- | :--- | :--- | :--- |
-| `admin` | `123456` | `Admin` | Toàn quyền: Nhóm hàng, `admin-dashboard`, `staff-pos`, Xem/Thêm/Sửa/Xóa Khách hàng |
-| `cashier` | `123456` | `Cashier` | Quyền thu ngân: Nhóm hàng, `staff-pos`, Xem/Tìm kiếm/Thêm/Sửa Khách hàng (bị chặn `admin-dashboard` và Xóa Khách hàng) |
-
----
-
-## 🚀 5. Hướng dẫn Chạy và Kiểm thử Dự án trên Visual Studio
-
-### 5.1. Cách chạy đồng thời cả 2 Project trên Visual Studio (tím)
-1. Mở tệp `Mini-SuperMarket-PhamHongGiaHuy.sln` bằng **Visual Studio**.
-2. Nhấp chuột phải vào tên **Solution** (trên cùng) → chọn **Properties**.
-3. Chọn mục **Startup Project** → tích chọn **Multiple startup projects**.
-4. Thiết lập cột **Action** cho cả 2 project thành **Start**:
-   * `MiniSupermarket.API` → **Start**
-   * `MiniSupermarket.WinForms` → **Start**
-5. Nhấn **Apply** → **OK**, sau đó nhấn **F5** để khởi chạy đồng thời Web API (tự mở Swagger UI) và giao diện WinForms (`FormLogin`).
-
-> **Lưu ý:** Đảm bảo cổng `BaseAddress` (`https://localhost:7161/api/`) trong `SessionManager.cs`, `FormLogin.cs`, `FormCategoryManagement.cs` và `FormCustomerManagement.cs` trùng khớp với cổng HTTPS trong `MiniSupermarket.API/Properties/launchSettings.json`.
+| Tài khoản (`Username`) | Mật khẩu (`Password`) | Vai trò (`Role`) | Trạng thái | Quyền hạn chính |
+| :--- | :--- | :--- | :---: | :--- |
+| `admin` | `123456` | `Admin` | Hoạt động | Toàn quyền: Nhóm hàng, Sản phẩm, `admin-dashboard`, `staff-pos`, Xem/Thêm/Sửa/Xóa Khách hàng |
+| `cashier` | `123456` | `Cashier` | Hoạt động | Quyền thu ngân: Nhóm hàng, Sản phẩm, `staff-pos`, Xem/Tìm/Thêm/Sửa Khách hàng (bị chặn `admin-dashboard` & Xóa Khách hàng) |
+| `staff_lock` | `lock@123` | `Cashier` | Đã khóa (`IsActive = false`) | Đăng nhập bị từ chối (`401 Unauthorized`) |
 
 ---
 
-### 5.2. Hướng dẫn Kiểm thử Bảo mật & Phân quyền trên Swagger UI
-1. **Chưa đăng nhập (`401 Unauthorized`):**
-   * Chưa nhập token, thử gọi `GET /api/categories` hoặc `GET /api/customers` → API trả về **`401 Unauthorized`**.
-2. **Đăng nhập lấy Token với tài khoản `cashier` (`200 OK` / `403 Forbidden`):**
-   * Gọi `POST /api/auth/login` với `username = "cashier"`, `password = "123456"` → Copy chuỗi `token` trong response.
-   * Bấm nút **Authorize** (biểu tượng ổ khóa ở góc phải trên Swagger UI), nhập `Bearer <chuỗi_token>` → Bấm **Authorize** → **Close**.
-   * Gọi `GET /api/categories/staff-pos` → Trả về **`200 OK`**.
-   * Gọi `GET /api/categories/admin-dashboard` → Trả về **`403 Forbidden`**.
-   * Gọi `DELETE /api/customers/1` → Trả về **`403 Forbidden`**.
-3. **Kiểm thử Data Annotations (`400 BadRequest`):**
-   * Đang dùng token của `cashier` (hoặc `admin`), gọi `POST /api/customers` với dữ liệu sai ràng buộc (ví dụ: `phoneNumber = "12345"` không đủ 10 số bắt đầu bằng 0, hoặc `rewardPoints = -10`) → API trả về **`400 BadRequest`** kèm thông báo lỗi chi tiết.
-4. **Đăng nhập lại bằng tài khoản `admin` (`200 OK` / `204 NoContent`):**
-   * Gọi `POST /api/auth/login` với `username = "admin"`, `password = "123456"`, bấm **Authorize** → **Logout** rồi dán lại `Bearer <token_admin>`.
-   * Gọi `GET /api/categories/admin-dashboard` → Trả về **`200 OK`**.
-   * Gọi `DELETE /api/customers/1` → Trả về **`204 NoContent`** (xóa thành công).
+## ⚙️ 5. Lệnh EF Core Migration & Chuỗi kết nối
+
+Chuỗi kết nối mặc định trong `MiniSupermarket.API/appsettings.json`:
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Server=.\\SQLEXPRESS;Database=ChillStore_PhamHongGiaHuy_Db;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True;"
+}
+```
+
+Lệnh tạo Migration & cập nhật CSDL (CLI):
+```powershell
+dotnet ef migrations add InitFullDatabaseWithSeedData --project MiniSupermarket.API
+dotnet ef database update --project MiniSupermarket.API
+```
 
 ---
 
-### 5.3. Hướng dẫn Kiểm thử trên WinForms Client
-1. **Đăng nhập sai:** Nhập sai tài khoản/mật khẩu trên `FormLogin` → Hiện thông báo lỗi `"Sai tài khoản hoặc mật khẩu!"`.
-2. **Đăng nhập bằng `cashier` / `123456`:**
-   * Hiện thông báo đăng nhập thành công với quyền `Cashier` và mở `FormCategoryManagement` (tải được danh sách Nhóm hàng, Thêm/Sửa/Xóa/Tìm kiếm bình thường vì Header đã gắn Bearer Token).
-   * Bấm nút **Quản lý Khách hàng** để mở `FormCustomerManagement`:
-     * Tiêu đề Form hiển thị: `Quản lý Khách hàng - Quyền hiện tại: Cashier`.
-     * Danh sách khách hàng tải thành công; thực hiện được Thêm/Sửa/Tìm kiếm.
-     * Nút **Xóa** bị khóa (`Enabled = false`) và đổi chữ thành **`Xóa (Chỉ Admin)`**.
-3. **Đăng nhập lại bằng `admin` / `123456`:**
-   * Mở `FormCustomerManagement`: Tiêu đề hiển thị `Quản lý Khách hàng - Quyền hiện tại: Admin`, nút **Xóa** hoạt động bình thường và xóa được khách hàng.
+## 🚀 6. Hướng dẫn Chạy và Kiểm thử Dự án
+
+### 6.1. Chạy đồng thời Backend API & WinForms trên Visual Studio
+1. Mở `Mini-SuperMarket-PhamHongGiaHuy.sln` bằng **Visual Studio**.
+2. Chuột phải vào **Solution** → **Properties** → **Multiple startup projects** → đặt **Start** cho cả `MiniSupermarket.API` và `MiniSupermarket.WinForms`.
+3. Nhấn **F5** để khởi chạy đồng thời Swagger UI (`https://localhost:7161/swagger`) và `FormLogin`.
+
+### 6.2. Kiểm thử Bảo mật, EF Core & Tính bền vững dữ liệu
+* **Swagger UI:**
+  1. Gọi `POST /api/auth/login` với `admin`/`123456` hoặc `cashier`/`123456` → copy `token` → bấm **Authorize** và nhập `Bearer <token>`.
+  2. Kiểm tra `GET /api/categories` (15 danh mục Chill Store), `GET /api/customers` (15 khách hàng), và `GET /api/products/with-category` (20 sản phẩm kèm `categoryName` và `isLowStock`).
+  3. Kiểm tra phân quyền: `cashier` gọi `GET /api/categories/admin-dashboard` hoặc `DELETE /api/customers/1` nhận `403 Forbidden`; `admin` thực hiện thành công.
+* **WinForms Client & Độ bền SQL Server:**
+  1. Đăng nhập trên `FormLogin`, thêm/sửa nhóm hàng trên `FormCategoryManagement` hoặc khách hàng trên `FormCustomerManagement`.
+  2. Tắt cả WinForms lẫn Backend API rồi mở lại → dữ liệu vừa thao tác vẫn còn nguyên vẹn và đối soát khớp trong SSMS (`ChillStore_PhamHongGiaHuy_Db`).
 
 ---
 
-## 👨‍💻 6. Tác giả
+## 👨‍💻 7. Tác giả
 * **Họ tên sinh viên:** Pham Hong Gia Huy
-* **Mã sinh viên:** 2124110152 
+* **Mã sinh viên:** 2124110152
 * **Lớp học phần:** 2411CQE

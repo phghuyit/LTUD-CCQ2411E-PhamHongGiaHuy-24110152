@@ -1,9 +1,28 @@
-﻿namespace MiniSupermarket.API.Model
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
+
+namespace MiniSupermarket.API.Model
 {
+    /// <summary>
+    /// Thực thể phân loại nhóm ngành hàng tại Chill Store
+    /// Ánh xạ tương ứng với bảng [Categories] trong SQL Server
+    /// </summary>
+    [Table("Categories")]
     public class Category
     {
-        public int Id { get; set; }
-        public string CategoryName { get; set; }=string.Empty;
-        public string? Description {  get; set; }
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int CategoryId { get; set; }
+
+        [Required(ErrorMessage = "Tên nhóm hàng không được để trống!")]
+        [StringLength(100, ErrorMessage = "Tên nhóm hàng không vượt quá 100 ký tự!")]
+        public string CategoryName { get; set; } = string.Empty;
+
+        [StringLength(255)]
+        public string? Description { get; set; }
+
+        [JsonIgnore]
+        public virtual ICollection<Product> Products { get; set; } = new List<Product>();
     }
 }
