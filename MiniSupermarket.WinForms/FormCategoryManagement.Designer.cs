@@ -43,6 +43,7 @@
             btnUpdate = new Button();
             btnDelete = new Button();
             btnOpenCustomers = new Button();
+            btnLogout = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
             SuspendLayout();
             // 
@@ -167,7 +168,7 @@
             // 
             btnDelete.Location = new Point(336, 365);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(95, 30);
+            btnDelete.Size = new Size(125, 30);
             btnDelete.TabIndex = 9;
             btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = true;
@@ -183,11 +184,22 @@
             btnOpenCustomers.UseVisualStyleBackColor = true;
             btnOpenCustomers.Click += btnOpenCustomers_Click;
             // 
+            // btnLogout
+            // 
+            btnLogout.Location = new Point(662, 317);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(110, 27);
+            btnLogout.TabIndex = 11;
+            btnLogout.Text = "Đăng xuất";
+            btnLogout.UseVisualStyleBackColor = true;
+            btnLogout.Click += btnLogout_Click;
+            // 
             // FormCategoryManagement
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(784, 411);
+            Controls.Add(btnLogout);
             Controls.Add(btnOpenCustomers);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
@@ -229,5 +241,6 @@
         private Button btnUpdate;
         private Button btnDelete;
         private Button btnOpenCustomers;
+        private Button btnLogout;
     }
 }

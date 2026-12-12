@@ -104,8 +104,9 @@ namespace MiniSupermarket.API.Controllers
             return NoContent();
         }
 
-        // 6. DELETE: Xóa nhóm hàng khỏi Database
+        // 6. DELETE: Chỉ Admin mới được phép xóa nhóm hàng khỏi Database
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var cat = await _context.Categories.FindAsync(id);

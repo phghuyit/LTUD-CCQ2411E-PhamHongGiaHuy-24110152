@@ -37,6 +37,13 @@ namespace MiniSupermarket.WinForms
 
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
+            this.Text = $"Quản lý Nhóm hàng (Categories) - Quyền hiện tại: {SessionManager.CurrentRole}";
             await LoadDataAsync();
         }
 
@@ -209,7 +216,23 @@ namespace MiniSupermarket.WinForms
         private void btnOpenCustomers_Click(object sender, EventArgs e)
         {
             using var formCustomer = new FormCustomerManagement();
-            formCustomer.ShowDialog(this);
+            var result = formCustomer.ShowDialog(this);
+            if (result == DialogResult.Retry)
+            {
+                this.DialogResult = DialogResult.Retry;
+                this.Close();
+            }
+        }
+
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            var confirm = MessageBox.Show("Bạn có chắc muốn đăng xuất?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm == DialogResult.Yes)
+            {
+                SessionManager.Clear();
+                this.DialogResult = DialogResult.Retry;
+                this.Close();
+            }
         }
 
         private void txtKeyword_TextChanged(object sender, EventArgs e)

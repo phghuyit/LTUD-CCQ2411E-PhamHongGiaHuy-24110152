@@ -223,6 +223,25 @@ namespace MiniSupermarket.WinForms
             }
         }
 
+        // Nút Quay lại Form quản lý Nhóm hàng
+        private void btnBack_Click(object sender, EventArgs e)
+        {
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
+        }
+
+        // Nút Đăng xuất về FormLogin
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            var confirm = MessageBox.Show("Bạn có chắc muốn đăng xuất?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm == DialogResult.Yes)
+            {
+                SessionManager.Clear();
+                this.DialogResult = DialogResult.Retry;
+                this.Close();
+            }
+        }
+
         // Hàm phụ trợ: Xóa trắng các ô nhập liệu
         private void ClearInputs()
         {

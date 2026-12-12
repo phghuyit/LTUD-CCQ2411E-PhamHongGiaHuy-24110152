@@ -30,6 +30,8 @@ namespace MiniSupermarket.WinForms
             btnUpdate = new Button();
             btnDelete = new Button();
             btnSearch = new Button();
+            btnBack = new Button();
+            btnLogout = new Button();
             lblId = new Label();
             lblName = new Label();
             lblPhone = new Label();
@@ -212,11 +214,33 @@ namespace MiniSupermarket.WinForms
             btnDelete.UseVisualStyleBackColor = true;
             btnDelete.Click += btnDelete_Click;
             // 
+            // btnBack
+            // 
+            btnBack.Location = new Point(545, 365);
+            btnBack.Name = "btnBack";
+            btnBack.Size = new Size(105, 30);
+            btnBack.TabIndex = 13;
+            btnBack.Text = "Quay lại";
+            btnBack.UseVisualStyleBackColor = true;
+            btnBack.Click += btnBack_Click;
+            // 
+            // btnLogout
+            // 
+            btnLogout.Location = new Point(662, 365);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(110, 30);
+            btnLogout.TabIndex = 14;
+            btnLogout.Text = "Đăng xuất";
+            btnLogout.UseVisualStyleBackColor = true;
+            btnLogout.Click += btnLogout_Click;
+            // 
             // FormCustomerManagement
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(784, 411);
+            Controls.Add(btnLogout);
+            Controls.Add(btnBack);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
             Controls.Add(btnAdd);
@@ -268,5 +292,7 @@ namespace MiniSupermarket.WinForms
         private Label lblPoints;
         private Label lblRank;
         private Label lblKeyword;
+        private Button btnBack;
+        private Button btnLogout;
     }
 }

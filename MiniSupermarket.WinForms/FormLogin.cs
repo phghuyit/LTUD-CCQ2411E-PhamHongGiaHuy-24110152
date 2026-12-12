@@ -50,8 +50,17 @@ namespace MiniSupermarket.WinForms
                     // Mở Form quản lý chính (FormCategoryManagement) và ẩn Form đăng nhập đi
                     FormCategoryManagement mainForm = new FormCategoryManagement();
                     this.Hide();
-                    mainForm.ShowDialog();
-                    this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
+                    var result = mainForm.ShowDialog();
+                    if (result == DialogResult.Retry)
+                    {
+                        txtPass.Clear();
+                        this.Show();
+                        txtUser.Focus();
+                    }
+                    else
+                    {
+                        this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
+                    }
                 }
                 else
                 {

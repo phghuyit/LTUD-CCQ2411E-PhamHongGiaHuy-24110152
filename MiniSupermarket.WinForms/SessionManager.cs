@@ -12,6 +12,13 @@ namespace MiniSupermarket.WinForms
 
         // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
+
+        // Xóa thông tin phiên làm việc khi đăng xuất
+        public static void Clear()
+        {
+            JwtToken = string.Empty;
+            CurrentRole = string.Empty;
+        }
     }
 
     // Lớp dịch vụ hỗ trợ gọi API đăng nhập và gọi dữ liệu có gắn kèm Bearer Token
