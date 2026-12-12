@@ -43,6 +43,9 @@
             btnUpdate = new Button();
             btnDelete = new Button();
             btnOpenCustomers = new Button();
+            btnOpenProducts = new Button();
+            btnOpenOrders = new Button();
+            btnOpenUsers = new Button();
             btnLogout = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvCategories).BeginInit();
             SuspendLayout();
@@ -55,7 +58,7 @@
             dgvCategories.Name = "dgvCategories";
             dgvCategories.ReadOnly = true;
             dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCategories.Size = new Size(760, 220);
+            dgvCategories.Size = new Size(796, 220);
             dgvCategories.TabIndex = 0;
             dgvCategories.CellClick += dgvCategories_CellClick;
             // 
@@ -176,20 +179,50 @@
             // 
             // btnOpenCustomers
             // 
-            btnOpenCustomers.Location = new Point(592, 365);
+            btnOpenCustomers.Location = new Point(12, 408);
             btnOpenCustomers.Name = "btnOpenCustomers";
-            btnOpenCustomers.Size = new Size(180, 30);
+            btnOpenCustomers.Size = new Size(145, 32);
             btnOpenCustomers.TabIndex = 10;
-            btnOpenCustomers.Text = "Quản lý Khách hàng";
+            btnOpenCustomers.Text = "Khách hàng";
             btnOpenCustomers.UseVisualStyleBackColor = true;
             btnOpenCustomers.Click += btnOpenCustomers_Click;
             // 
+            // btnOpenProducts
+            // 
+            btnOpenProducts.Location = new Point(169, 408);
+            btnOpenProducts.Name = "btnOpenProducts";
+            btnOpenProducts.Size = new Size(145, 32);
+            btnOpenProducts.TabIndex = 11;
+            btnOpenProducts.Text = "Sản phẩm";
+            btnOpenProducts.UseVisualStyleBackColor = true;
+            btnOpenProducts.Click += btnOpenProducts_Click;
+            // 
+            // btnOpenOrders
+            // 
+            btnOpenOrders.Location = new Point(326, 408);
+            btnOpenOrders.Name = "btnOpenOrders";
+            btnOpenOrders.Size = new Size(165, 32);
+            btnOpenOrders.TabIndex = 12;
+            btnOpenOrders.Text = "Hóa đơn & Chi tiết";
+            btnOpenOrders.UseVisualStyleBackColor = true;
+            btnOpenOrders.Click += btnOpenOrders_Click;
+            // 
+            // btnOpenUsers
+            // 
+            btnOpenUsers.Location = new Point(503, 408);
+            btnOpenUsers.Name = "btnOpenUsers";
+            btnOpenUsers.Size = new Size(165, 32);
+            btnOpenUsers.TabIndex = 13;
+            btnOpenUsers.Text = "Nhân viên (Admin)";
+            btnOpenUsers.UseVisualStyleBackColor = true;
+            btnOpenUsers.Click += btnOpenUsers_Click;
+            // 
             // btnLogout
             // 
-            btnLogout.Location = new Point(662, 317);
+            btnLogout.Location = new Point(698, 408);
             btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(110, 27);
-            btnLogout.TabIndex = 11;
+            btnLogout.Size = new Size(110, 32);
+            btnLogout.TabIndex = 14;
             btnLogout.Text = "Đăng xuất";
             btnLogout.UseVisualStyleBackColor = true;
             btnLogout.Click += btnLogout_Click;
@@ -198,8 +231,11 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(784, 411);
+            ClientSize = new Size(820, 455);
             Controls.Add(btnLogout);
+            Controls.Add(btnOpenUsers);
+            Controls.Add(btnOpenOrders);
+            Controls.Add(btnOpenProducts);
             Controls.Add(btnOpenCustomers);
             Controls.Add(btnDelete);
             Controls.Add(btnUpdate);
@@ -241,6 +277,9 @@
         private Button btnUpdate;
         private Button btnDelete;
         private Button btnOpenCustomers;
+        private Button btnOpenProducts;
+        private Button btnOpenOrders;
+        private Button btnOpenUsers;
         private Button btnLogout;
     }
 }

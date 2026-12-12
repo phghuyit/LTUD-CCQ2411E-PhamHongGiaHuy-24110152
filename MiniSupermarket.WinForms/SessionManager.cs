@@ -19,6 +19,22 @@ namespace MiniSupermarket.WinForms
             JwtToken = string.Empty;
             CurrentRole = string.Empty;
         }
+
+        // Tạo HttpClient đã gắn sẵn BaseAddress và JWT Bearer Token
+        public static HttpClient CreateAuthenticatedClient()
+        {
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri("https://localhost:7161/api/")
+            };
+
+            if (!string.IsNullOrEmpty(JwtToken))
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", JwtToken);
+            }
+
+            return client;
+        }
     }
 
     // Lớp dịch vụ hỗ trợ gọi API đăng nhập và gọi dữ liệu có gắn kèm Bearer Token

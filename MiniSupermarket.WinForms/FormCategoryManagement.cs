@@ -41,6 +41,7 @@ namespace MiniSupermarket.WinForms
             {
                 btnDelete.Enabled = false;
                 btnDelete.Text = "Xóa (Chỉ Admin)";
+                btnOpenUsers.Enabled = false;
             }
 
             this.Text = $"Quản lý Nhóm hàng (Categories) - Quyền hiện tại: {SessionManager.CurrentRole}";
@@ -213,15 +214,37 @@ namespace MiniSupermarket.WinForms
             txtDescription.Text = "";
         }
 
+        private void OpenChildForm(Form childForm)
+        {
+            using (childForm)
+            {
+                var result = childForm.ShowDialog(this);
+                if (result == DialogResult.Retry)
+                {
+                    this.DialogResult = DialogResult.Retry;
+                    this.Close();
+                }
+            }
+        }
+
         private void btnOpenCustomers_Click(object sender, EventArgs e)
         {
-            using var formCustomer = new FormCustomerManagement();
-            var result = formCustomer.ShowDialog(this);
-            if (result == DialogResult.Retry)
-            {
-                this.DialogResult = DialogResult.Retry;
-                this.Close();
-            }
+            OpenChildForm(new FormCustomerManagement());
+        }
+
+        private void btnOpenProducts_Click(object sender, EventArgs e)
+        {
+            OpenChildForm(new FormProductManagement());
+        }
+
+        private void btnOpenOrders_Click(object sender, EventArgs e)
+        {
+            OpenChildForm(new FormOrderManagement());
+        }
+
+        private void btnOpenUsers_Click(object sender, EventArgs e)
+        {
+            OpenChildForm(new FormUserManagement());
         }
 
         private void btnLogout_Click(object sender, EventArgs e)
